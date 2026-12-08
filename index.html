@@ -23,7 +23,7 @@
 <link rel="apple-touch-icon" href="img/icone-180.png">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="apple-mobile-web-app-title" content="Braga's">
-<link rel="preload" as="image" href="img/fast-burger.webp" fetchpriority="high">
+<link rel="preload" as="image" href="img/capa.webp" fetchpriority="high">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700;9..40,800&display=swap" rel="stylesheet">
@@ -280,6 +280,8 @@ header{background:rgba(11,11,11,.88)}
 .real-tag{display:inline-block;font-size:11px;font-weight:800;color:var(--mut);letter-spacing:.4px;margin-left:6px}
 .preview .pv.real{width:min(78%,330px);aspect-ratio:1;border-radius:22px;overflow:hidden;box-shadow:0 20px 40px rgba(0,0,0,.5)}
 .preview .pv.real img{width:100%;height:100%;object-fit:cover}
+.preview .price{right:auto;bottom:auto;left:16px;top:16px}
+.preview .lbl{padding:0 14px}  /* preço no canto de cima: não cobre as etiquetas "Sem ..." */
 @media(max-width:760px){
  .hero .hgrid{padding-top:0}
  .shotwrap{order:-1;width:calc(100% + 36px);margin:0 -18px -56px}
@@ -379,7 +381,7 @@ footer.ft2 .since{display:block;text-align:center;margin-top:30px;padding-top:18
     <div class="ctas"><a class="cta" href="#destaques">Fazer meu pedido →</a><a class="cta2" href="#artesanais">Ver cardápio</a></div>
     <div class="rating"><span class="stars">★★★★★</span><span><b>4,8</b> no Google · 64 avaliações</span></div>
   </div>
-  <div class="shotwrap" aria-hidden="true"><div class="shot"><img fetchpriority="high" src="img/fast-burger.webp" alt=""></div>
+  <div class="shotwrap" aria-hidden="true"><div class="shot"><img fetchpriority="high" src="img/capa.webp" alt=""></div>
     <div class="floatchip fc1"><span class="ic">🏆</span><span>Campeão de vendas<small id="fcPreco">Fast Burger</small></span></div>
     <div class="floatchip fc2"><span class="ic stars">★</span><span>4,8 no Google<small>64 avaliações</small></span></div></div>
 </div></div>
@@ -692,7 +694,11 @@ const CALDOS = comPreco(['Caldo de abóbora', 'Caldo de mocotó', 'Caldo de fran
 const BEBIDAS = comPreco(['Coca-Cola KS', 'Coca-Cola lata 350 ml', 'Guaraná Antarctica lata 350 ml', 'Fanta', 'H2OH!', 'Limoneto', 'Guaraviton', 'Del Valle (sabores)', 'Guaravita', 'Mate Leão', 'Heineken 600 ml', 'Original 600 ml']);
 const DESTAQUES = ['Fast Burger', 'Galinheto', "Braga's Burger", 'Smash Duplo', 'Picanha Tudo', 'Senhor dos Anéis'];
 /* fotos reais tiradas do Instagram da loja */
-const FOTOS = {'Fast Burger': 'img/fast-burger.webp', 'Galinheto': 'img/galinheto.webp'};
+const FOTOS = {
+  'Fast Burger': 'img/fast-burger.webp', 'Galinheto': 'img/galinheto.webp', 'Smash Duplo': 'img/smash-duplo.webp',
+  'Senhor dos Anéis': 'img/senhor-dos-aneis.webp', 'X-Bermuda': 'img/x-bermuda.webp', 'Renanzinho': 'img/renanzinho.webp',
+  'Mec Shoyo Duplo': 'img/mec-shoyo-duplo.webp'
+};
 const IMG = {"Fritas": "img/fritas.webp", "Fritas completa": "img/fritas-completa.webp", "Fritas rústicas": "img/fritas-rusticas.webp", "Anel de cebola": "img/anel-de-cebola.webp", "Isca de frango": "img/isca-de-frango.webp", "Linguiça com fritas": "img/linguica-com-fritas.webp", "Linguiça acebolada": "img/linguica-acebolada.webp", "Caldo de abóbora": "img/caldo-de-abobora.webp", "Caldo de mocotó": "img/caldo-de-mocoto.webp", "Caldo de frango com mandioca": "img/caldo-de-frango-com-mandioca.webp", "Caldo de ervilha": "img/caldo-de-ervilha.webp", "Coca-Cola KS": "img/coca-cola-ks.webp", "Coca-Cola lata 350 ml": "img/coca-cola-lata-350-ml.webp", "_lata": "img/lata.webp", "_limao": "img/limao.webp", "Del Valle (sabores)": "img/del-valle-sabores.webp", "Mate Leão": "img/mate-leao.webp", "Heineken 600 ml": "img/heineken-600-ml.webp", "Original 600 ml": "img/original-600-ml.webp", "Guaraná Antarctica lata 350 ml": "img/guarana-antarctica-lata-350-ml.webp", "Fanta": "img/fanta.webp", "H2OH!": "img/h2oh.webp", "Limoneto": "img/limoneto.webp", "Guaraviton": "img/guaraviton.webp"};
 const SELO = {'Fast Burger': 'Campeão de vendas', "Braga's Burger": 'Leva o nome da casa'};
 
@@ -787,9 +793,9 @@ function calc() {
 }
 function sync() {
   const c = calc();
-  const foto = FOTOS[cur.b.nome];
-  $('#pv').classList.toggle('real', !!foto);
-  $('#pv').innerHTML = foto ? `<img src="${foto}" alt="${esc(cur.b.nome)}">` : burgerSVG(camadas(cur.b, c), {pao: cur.b.pao, label: cur.b.nome});
+  /* na janela do lanche fica sempre o desenho animado (tira a camada e o lanche diminui); as fotos ficam nos cards */
+  $('#pv').classList.remove('real');
+  $('#pv').innerHTML = burgerSVG(camadas(cur.b, c), {pao: cur.b.pao, label: cur.b.nome});
   $('#pvLbl').innerHTML = (c.queijo ? `<span>${c.queijo === 'cheddar' ? 'Cheddar' : 'Mussarela'}</span>` : '') + c.tirar.map(t => `<span>Sem ${esc(TIRAR[t].toLowerCase())}</span>`).join('');
   $('#qn').textContent = cur.q;
   $('#pPrice').textContent = brl(c.unit * cur.q); $('#pvPrice').textContent = brl(c.unit * cur.q);
