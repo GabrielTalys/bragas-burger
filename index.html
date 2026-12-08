@@ -18,6 +18,8 @@
 :root{color-scheme:dark;--bg:#14100e;--bg2:#1d1714;--card:#231c18;--ink:#f6eee3;--mut:#b9aa9a;--line:#3a2f28;--acc:#e8642c;--acc2:#ff8a4c;--basil:#4f9a44;--gold:#e7b45a;--yel:#e7b45a}
 *{box-sizing:border-box;min-width:0}
 html{scroll-behavior:smooth;scroll-padding-top:120px}
+html{overflow-x:hidden;overflow-x:clip}
+[hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 'DM Sans',system-ui,sans-serif;overflow-x:clip}
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
@@ -330,6 +332,8 @@ footer.ft2 .since{display:block;text-align:center;margin-top:30px;padding-top:18
 .status{border-bottom:1px solid rgba(255,255,255,.06)}
 .status.off{background:#2a1512;color:#ff9a86}
 .status.on{background:#122010;color:#9fe07a}
+.loading{text-align:center;color:var(--mut);padding:60px 0;font-weight:700}
+.loading a{color:var(--acc)}
 </style>
 </head>
 <body>
@@ -356,7 +360,7 @@ footer.ft2 .since{display:block;text-align:center;margin-top:30px;padding-top:18
 
 <div class="marq" aria-hidden="true"><div id="marq"></div></div>
 <nav class="tabs" aria-label="Categorias"><div class="wrap" id="tabs"></div></nav>
-<main class="wrap" id="menu"></main>
+<main class="wrap" id="menu"><p class="loading">Carregando cardápio…</p></main>
 
 <div class="info"><div class="wrap">
   <div><h3>Horários</h3><ul class="ilist" id="horarios"></ul></div>
@@ -427,7 +431,39 @@ footer.ft2 .since{display:block;text-align:center;margin-top:30px;padding-top:18
 <!-- preços e cupom: editar só o arquivo precos.js -->
 <script src="precos.js"></script>
 <script>
-{
+/* Lê o precos.js como TEXTO, linha por linha: um erro de digitação estraga só aquela linha.
+   Aceita 27.50, 27,50 ou R$ 27,50. Se não der pra ler (ex.: abrindo o arquivo direto do PC),
+   usa o que o <script src="precos.js"> carregou. */
+const normNome = s => String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+const lerNumero = s => Number(String(s).trim().replace(/^R\$\s*/i, '').replace(',', '.'));
+async function carregarPrecos() {
+  const out = {precos: {}, cupom: {}};
+  let txt = null;
+  try { const r = await fetch('precos.js?v=' + Date.now(), {cache: 'no-store'}); if (r.ok) txt = await r.text(); } catch (e) {}
+  if (txt) {
+    const iP = txt.search(/PRECOS\s*=\s*\{/), iC = txt.search(/CUPOM\s*=\s*\{/);
+    const parteP = txt.slice(Math.max(iP, 0), iC > iP ? iC : undefined), parteC = iC < 0 ? '' : txt.slice(iC);
+    parteP.split(/\r?\n/).forEach(l => {
+      const m = l.replace(/\/\/.*$/, '').match(/^\s*(.+?)\s*[:=]\s*(?:R\$\s*)?["']?\s*(\d{1,4}(?:[.,]\d{1,2})?)(?!\d)/);
+      if (!m) return;
+      const nome = normNome(m[1]), v = lerNumero(m[2]);
+      if (nome && v > 0) out.precos[nome] = v;
+    });
+    const g = re => (parteC.match(re) || [])[1] || '';
+    out.cupom = {
+      ligado: /^(true|sim|s|ligado|yes)$/i.test(g(/ligado\s*[:=]\s*["']?\s*([a-zA-ZãÃ]+)/i)),
+      codigo: g(/c[oó]digo\s*[:=]\s*["']?([^"'\n,\/]*)/i),
+      desconto: lerNumero(g(/desconto\s*[:=]\s*["']?\s*(\d{1,2})/i))
+    };
+  }
+  if (!Object.keys(out.precos).length && typeof PRECOS !== 'undefined') {
+    Object.entries(PRECOS).forEach(([k, v]) => { const n = lerNumero(v); if (n > 0) out.precos[normNome(k)] = n; });
+    if (typeof CUPOM !== 'undefined') out.cupom = {...CUPOM, ligado: CUPOM.ligado === true || /^(true|sim)$/i.test(String(CUPOM.ligado))};
+  }
+  return out;
+}
+(async () => {
+const __dados = await carregarPrecos();
 /* ---- hambúrguer em camadas, visto de lado, em SVG: cada ingrediente é uma camada empilhada de baixo pra cima ---- */
 const BG_DEFS = `<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
  <linearGradient id="bBun" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e9a04a"/><stop offset=".55" stop-color="#c9752a"/><stop offset="1" stop-color="#9a5218"/></linearGradient>
@@ -545,10 +581,9 @@ const LOJA = {
 };
 
 /* ---- preços e cupom vêm do arquivo precos.js ---- */
-const _P = typeof PRECOS !== 'undefined' ? PRECOS : {};
-const _C = typeof CUPOM !== 'undefined' ? CUPOM : {};
-const preco = nome => { const v = Number(_P[nome]); if (v > 0) return v; console.warn('Sem preço no precos.js (item escondido):', nome); return null; };
-{ const cod = String(_C.codigo || '').toUpperCase().replace(/[^A-Z0-9]/g, ''), pct = Math.round(Number(_C.desconto));
+const _P = __dados.precos, _C = __dados.cupom;
+const preco = nome => { const v = _P[normNome(nome)]; if (v > 0) return v; console.warn('Sem preço no precos.js (item escondido):', nome); return null; };
+{ const cod = String(_C.codigo || '').toUpperCase().replace(/[^A-Z0-9]/g, ''), pct = Math.round(lerNumero(_C.desconto));
   if (_C.ligado === true && cod && pct >= 1 && pct <= 90) LOJA.cupons[cod] = {pct, txt: pct + '% de desconto'}; }
 /* camadas de baixo pra cima (sem os pães). pao: max (com gergelim), brioche, baguete. tirar: o que o cliente pode tirar */
 const B = (cat, nome, desc, camadas, pao = 'max', extra = {}) => ({cat, nome, preco: preco(nome), desc, camadas, pao, ...extra});
@@ -636,6 +671,10 @@ $('#menu').innerHTML = `
   <div class="drinks">${BEBIDAS.map((b, i) => `<div class="row">${IMG[b[0]] ? `<span class="th sq"><img src="${IMG[b[0]]}" alt="" loading="lazy"></span>` : `<span class="th sq nm">${esc(b[0])}</span>`}<span>${esc(b[0])}</span><b>${brl(b[1])}</b><button class="mini" data-x="d" data-i="${i}" aria-label="Adicionar ${esc(b[0])}">+</button></div>`).join('')}</div></section>`;
 
 { const f = LANCHES.find(b => b.nome === 'Fast Burger'); if (f) $('#fcPreco').textContent = 'Fast Burger, ' + brl(f.preco); }
+if (!LANCHES.length && !BEBIDAS.length) {
+  $('#menu').innerHTML = `<p class="loading">Cardápio em atualização. Faça seu pedido pelo <a href="https://wa.me/${LOJA.whatsapp}">WhatsApp</a>.</p>`;
+  console.error('precos.js sem nenhum preço válido');
+}
 
 /* aba ativa (rola só a barra de abas) */
 const tabBox = $('#tabs'), tabLinks = [...tabBox.querySelectorAll('a')];
@@ -875,7 +914,7 @@ refresh();
 { const semCupom = !LOJA.cupons || !Object.keys(LOJA.cupons).length;
   if (semCupom) { const c = $('#cupom'); c.closest('.cup').hidden = true; document.querySelector('label[for=cupom]').hidden = true; } }
 
-}
+})();
 </script>
 </body>
 </html>

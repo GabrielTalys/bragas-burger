@@ -2,8 +2,9 @@
    PREÇOS DO CARDÁPIO · Braga's Burger e Petiscaria
    -----------------------------------------------------
    Pra mudar um preço: troque SÓ o número.
-   Centavos com PONTO: 27.50 (não use vírgula).
+   Pode escrever 27.50 ou 27,50.
    Não mude os nomes entre aspas.
+   Item com preço apagado ou 0 some do site.
    ===================================================== */
 
 const PRECOS = {
