@@ -409,7 +409,7 @@ footer.ft2 .since{display:block;text-align:center;margin-top:30px;padding-top:18
         <label class="f" for="ref">Referência</label><input type="text" id="ref" placeholder="Opcional">
       </div>
       <label class="f" for="pag">Pagamento</label><select id="pag"></select>
-      <div id="trocoBox" hidden><label class="f" for="troco">Troco para quanto?</label><input type="text" id="troco" inputmode="decimal" placeholder="Ex.: 100"></div>
+      <div id="trocoBox" hidden><label class="f" for="troco">Troco para quanto?</label><input type="text" id="troco" inputmode="decimal" placeholder="Ex.: 100,00" aria-describedby="trocoInfo"><p class="note" id="trocoInfo" role="status"></p></div>
       <label class="f" for="cupom">Cupom de desconto</label>
       <div class="cup"><input type="text" id="cupom" autocapitalize="characters" placeholder="Digite o cupom"><button type="button" id="aplicar">Aplicar</button></div>
       <p id="cupMsg" class="note" role="status"></p>
@@ -842,6 +842,7 @@ function renderCart() {
   $('#endBox').hidden = !T.ent;
   $('#bairroOutro').hidden = $('#bairro').value !== '-1';
   $('#trocoBox').hidden = T.pg[0] !== 'Dinheiro';
+  if (T.pg[0] === 'Dinheiro') mostraTroco(T);
   const msg = $('#cupMsg'); msg.className = 'note ok'; msg.textContent = cupom ? `Cupom ${cupom.cod} aplicado: ${cupom.txt}` : '';
   $('#sum').innerHTML = `<div><span>Subtotal</span><span>${brl(T.sub)}</span></div>` +
     (T.desc ? `<div class="g"><span>Cupom ${esc(cupom.cod)}</span><span>− ${brl(T.desc)}</span></div>` : '') +
@@ -859,7 +860,8 @@ $('#items').addEventListener('click', e => {
   save(); refresh();
 });
 $('#ups').addEventListener('click', e => { const b = e.target.closest('[data-u]'); if (b) UPSELL().find(u => u.id === b.dataset.u).add(); });
-$('#checkout').addEventListener('change', e => { if (e.target.id !== 'cupom') renderCart(); });
+/* só redesenha o carrinho quando muda algo que mexe no valor (texto digitado não redesenha, pra não perder o toque no + / −) */
+$('#checkout').addEventListener('change', e => { if (e.target.name === 'tipo' || ['bairro', 'pag'].includes(e.target.id)) renderCart(); });
 $('#aplicar').onclick = aplicarCupom;
 $('#cupom').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); aplicarCupom(); } });
 function buildMsg() {
@@ -876,9 +878,38 @@ function buildMsg() {
     L.push(`Entrega: ${val('#rua')} · ${bairro}`);
     if (val('#ref')) L.push('Referência: ' + val('#ref'));
   } else L.push('Vou retirar na loja');
-  L.push('Pagamento: ' + T.pg[0] + (T.pg[0] === 'Dinheiro' && val('#troco') ? ' · troco para R$ ' + val('#troco') : ''));
+  if (T.pg[0] === 'Dinheiro') {
+    const c = checaTroco(T);
+    L.push(`Pagamento: Dinheiro · troco para ${brl(c.v)}` + (c.troco ? ` (levar ${brl(c.troco)} de troco${aCombinar(T) ? ', sem contar a taxa' : ''})` : ' (valor exato)'));
+  } else L.push('Pagamento: ' + T.pg[0]);
   return L.join('\n');
 }
+/* ---- troco: obrigatório no dinheiro e nunca menor que o total ---- */
+function lerValor(s) {
+  let t = String(s).replace(/R\$|\s/gi, '');
+  if (!t) return null;
+  if (t.includes(',')) t = t.replace(/\./g, '').replace(',', '.');
+  else if (/^\d{1,3}(\.\d{3})+$/.test(t)) t = t.replace(/\./g, '');
+  const v = Number(t);
+  return /^\d+(\.\d{1,2})?$/.test(t) && v > 0 ? v : NaN;
+}
+const aCombinar = T => T.ent && $('#bairro').value === '-1';
+function checaTroco(T) {
+  const v = lerValor(val('#troco')), tot = Math.round(T.total * 100) / 100, extra = aCombinar(T) ? ' + taxa de entrega' : '';
+  if (v === null) return {ok: false, txt: `Total: ${brl(tot)}${extra}. Se for pagar o valor exato, coloque ${brl(tot)}.`, faltando: true};
+  if (isNaN(v)) return {ok: false, txt: 'Digite só o valor, ex.: 100 ou 100,00.'};
+  if (v < tot) return {ok: false, txt: `O troco tem que ser para ${brl(tot)}${extra} ou mais.`};
+  const tr = Math.round((v - tot) * 100) / 100;
+  return {ok: true, v, troco: tr, txt: tr ? `Troco de ${brl(tr)}${extra ? ' (sem contar a taxa de entrega)' : ''}.` : 'Valor exato, sem troco.'};
+}
+function mostraTroco(T, forcaErro) {
+  const c = checaTroco(T), el = $('#trocoInfo');
+  el.textContent = c.txt;
+  el.className = c.ok ? 'note ok' : (c.faltando && !forcaErro ? 'note' : 'err');
+  return c;
+}
+$('#troco').addEventListener('input', () => mostraTroco(totais()));
+
 $('#review').onclick = () => {
   const T = totais(), miss = [];
   if (!val('#nome')) miss.push('nome');
@@ -887,7 +918,10 @@ $('#review').onclick = () => {
     if ($('#bairro').value === '') miss.push('bairro');
     if ($('#bairro').value === '-1' && !val('#bairroTxt')) miss.push('nome do bairro');
   }
+  const dinheiro = T.pg[0] === 'Dinheiro', tc = dinheiro ? mostraTroco(T, true) : null;
+  if (dinheiro && tc.faltando) miss.push('troco para quanto');
   if (miss.length) { $('#err').textContent = 'Preencha: ' + miss.join(', ') + '.'; return; }
+  if (dinheiro && !tc.ok) { $('#err').textContent = tc.txt; $('#troco').focus(); return; }
   if (T.ent && T.sub - T.desc < LOJA.entrega.minimo) { $('#err').textContent = `O pedido mínimo para entrega é ${brl(LOJA.entrega.minimo)}.`; return; }
   const msg = buildMsg();
   $('#msg').textContent = msg;
