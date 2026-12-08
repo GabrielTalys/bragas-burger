@@ -334,6 +334,7 @@ footer.ft2 .since{display:block;text-align:center;margin-top:30px;padding-top:18
 .status.on{background:#122010;color:#9fe07a}
 .loading{text-align:center;color:var(--mut);padding:60px 0;font-weight:700}
 .loading a{color:var(--acc)}
+.semtroco{margin-top:12px}
 </style>
 </head>
 <body>
@@ -385,7 +386,7 @@ footer.ft2 .since{display:block;text-align:center;margin-top:30px;padding-top:18
   <h2 id="pT"></h2><p class="d" id="pD"></p>
   <fieldset id="fsQueijo"><legend>Queijo</legend><div class="opts two" id="queijo"></div></fieldset>
   <fieldset id="fsTirar"><legend>Tirar algum ingrediente? <em>toque pra tirar</em></legend><div class="chips" id="tirar"></div></fieldset>
-  <label class="f" for="obs">Observação</label><textarea id="obs" placeholder="Ex.: carne bem passada, maionese à parte…"></textarea>
+  <label class="f" for="obs">Observação</label><textarea id="obs" maxlength="200" placeholder="Ex.: carne bem passada, maionese à parte…"></textarea>
   <div class="sticky"><div class="qty"><button id="qm" aria-label="Menos">−</button><span id="qn">1</span><button id="qp" aria-label="Mais">+</button></div><button class="go" id="addP"><span>Adicionar ao pedido</span><span id="pPrice"></span></button></div>
 </div></div>
 
@@ -401,17 +402,20 @@ footer.ft2 .since{display:block;text-align:center;margin-top:30px;padding-top:18
         <label class="opt"><input type="radio" name="tipo" value="Entrega" checked><span>Entrega</span></label>
         <label class="opt"><input type="radio" name="tipo" value="Retirada"><span>Retirar na loja</span></label>
       </div>
-      <label class="f" for="nome">Seu nome</label><input type="text" id="nome" autocomplete="name">
+      <label class="f" for="nome">Seu nome</label><input type="text" id="nome" maxlength="60" autocomplete="name">
       <div id="endBox">
         <label class="f" for="bairro">Bairro</label><select id="bairro"></select>
-        <div id="bairroOutro" hidden><label class="f" for="bairroTxt">Qual bairro?</label><input type="text" id="bairroTxt"></div>
-        <label class="f" for="rua">Rua e número</label><input type="text" id="rua" autocomplete="street-address">
-        <label class="f" for="ref">Referência</label><input type="text" id="ref" placeholder="Opcional">
+        <div id="bairroOutro" hidden><label class="f" for="bairroTxt">Qual bairro?</label><input type="text" id="bairroTxt" maxlength="60"></div>
+        <label class="f" for="rua">Rua e número</label><input type="text" id="rua" maxlength="120" autocomplete="street-address">
+        <label class="f" for="ref">Referência</label><input type="text" id="ref" maxlength="120" placeholder="Opcional">
       </div>
       <label class="f" for="pag">Pagamento</label><select id="pag"></select>
-      <div id="trocoBox" hidden><label class="f" for="troco">Troco para quanto?</label><input type="text" id="troco" inputmode="decimal" placeholder="Ex.: 100,00" aria-describedby="trocoInfo"><p class="note" id="trocoInfo" role="status"></p></div>
+      <div id="trocoBox" hidden>
+        <label class="opt semtroco"><input type="checkbox" id="semTroco"><span>Não preciso de troco</span></label>
+        <div id="trocoCampo"><label class="f" for="troco">Troco para quanto?</label><input type="text" id="troco" maxlength="12" inputmode="decimal" placeholder="Ex.: 100,00" aria-describedby="trocoInfo"><p class="note" id="trocoInfo" role="status"></p></div>
+      </div>
       <label class="f" for="cupom">Cupom de desconto</label>
-      <div class="cup"><input type="text" id="cupom" autocapitalize="characters" placeholder="Digite o cupom"><button type="button" id="aplicar">Aplicar</button></div>
+      <div class="cup"><input type="text" id="cupom" maxlength="20" autocapitalize="characters" placeholder="Digite o cupom"><button type="button" id="aplicar">Aplicar</button></div>
       <p id="cupMsg" class="note" role="status"></p>
       <div class="sum" id="sum"></div>
       <p class="err" id="err" role="alert"></p>
@@ -428,12 +432,24 @@ footer.ft2 .since{display:block;text-align:center;margin-top:30px;padding-top:18
 </div></div>
 
 
+<script>
+/* Dificulta o "inspecionar" pra quem não entende: bloqueia botão direito e atalhos do DevTools.
+   NÃO é segurança de verdade (qualquer pessoa experiente contorna); os preços valem pelo que a loja confere no WhatsApp. */
+(() => {
+  const campo = e => e.target && e.target.closest && e.target.closest('input, textarea, select');
+  document.addEventListener('contextmenu', e => { if (!campo(e)) e.preventDefault(); });
+  document.addEventListener('keydown', e => {
+    const k = (e.key || '').toLowerCase(), c = e.ctrlKey || e.metaKey;
+    if (k === 'f12' || (c && e.shiftKey && ['i', 'j', 'c', 'k'].includes(k)) || (c && e.altKey && ['i', 'j', 'c', 'u'].includes(k)) || (c && ['u', 's'].includes(k) && !e.shiftKey)) { e.preventDefault(); e.stopPropagation(); }
+  }, true);
+  document.addEventListener('dragstart', e => { if (e.target.tagName === 'IMG') e.preventDefault(); });
+})();
+</script>
 <!-- preços e cupom: editar só o arquivo precos.js -->
-<script src="precos.js"></script>
 <script>
 /* Lê o precos.js como TEXTO, linha por linha: um erro de digitação estraga só aquela linha.
    Aceita 27.50, 27,50 ou R$ 27,50. Se não der pra ler (ex.: abrindo o arquivo direto do PC),
-   usa o que o <script src="precos.js"> carregou. */
+   carrega o precos.js como script normal (aí precisa estar sem erro de digitação). */
 const normNome = s => String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
 const lerNumero = s => Number(String(s).trim().replace(/^R\$\s*/i, '').replace(',', '.'));
 async function carregarPrecos() {
@@ -456,6 +472,7 @@ async function carregarPrecos() {
       desconto: lerNumero(g(/desconto\s*[:=]\s*["']?\s*(\d{1,2})/i))
     };
   }
+  if (!txt) await new Promise(ok => { const sc = document.createElement('script'); sc.src = 'precos.js'; sc.onload = sc.onerror = ok; document.head.appendChild(sc); });
   if (!Object.keys(out.precos).length && typeof PRECOS !== 'undefined') {
     Object.entries(PRECOS).forEach(([k, v]) => { const n = lerNumero(v); if (n > 0) out.precos[normNome(k)] = n; });
     if (typeof CUPOM !== 'undefined') out.cupom = {...CUPOM, ligado: CUPOM.ligado === true || /^(true|sim)$/i.test(String(CUPOM.ligado))};
@@ -700,7 +717,7 @@ try { cart = JSON.parse(localStorage.getItem('bragas-cart') || '[]'); } catch (e
 const save = () => { try { localStorage.setItem('bragas-cart', JSON.stringify(cart)); } catch (e) {} };
 const subtotal = () => cart.reduce((s, i) => s + i.unit * i.qty, 0);
 const count = () => cart.reduce((s, i) => s + i.qty, 0);
-function addItem(it) { const same = cart.find(c => c.sig === it.sig); if (same) same.qty += it.qty; else cart.push(it); save(); refresh(); }
+function addItem(it) { const same = cart.find(c => c.sig === it.sig); if (same) same.qty = Math.min(99, same.qty + it.qty); else cart.push(it); save(); refresh(); }
 function refresh() {
   const n = count();
   $('#cnt').textContent = n;
@@ -739,7 +756,7 @@ function sync() {
 }
 ['#queijo', '#tirar'].forEach(s => $(s).addEventListener('change', sync));
 $('#qm').onclick = () => { cur.q = Math.max(1, cur.q - 1); sync(); };
-$('#qp').onclick = () => { cur.q++; sync(); };
+$('#qp').onclick = () => { cur.q = Math.min(99, cur.q + 1); sync(); };
 $('#addP').onclick = () => {
   const c = calc(), b = cur.b, obs = $('#obs').value.trim(), lines = [];
   if (c.queijo) lines.push('Queijo: ' + c.queijo);
@@ -752,7 +769,8 @@ $('#addP').onclick = () => {
 /* abrir/fechar */
 let lastFocus = null;
 function open(s) { lastFocus = document.activeElement; $(s).classList.add('open'); document.body.style.overflow = 'hidden'; $(s).querySelector('.sheet').scrollTop = 0; $(s).querySelector('.x').focus(); }
-function close(s) { $(s).classList.remove('open'); if (!document.querySelector('.ov.open')) document.body.style.overflow = ''; if (lastFocus) lastFocus.focus(); }
+let fechouEm = 0;
+function close(s) { fechouEm = Date.now(); $(s).classList.remove('open'); if (!document.querySelector('.ov.open')) document.body.style.overflow = ''; if (lastFocus) lastFocus.focus(); }
 document.querySelectorAll('.ov').forEach(o => o.addEventListener('click', e => { if (e.target === o || e.target.closest('[data-close]')) close('#' + o.id); }));
 document.addEventListener('keydown', e => { if (e.key === 'Escape') { const o = document.querySelector('.ov.open'); if (o) close('#' + o.id); } });
 const addSimples = (nome, preco, tag) => addItem({sig: 's' + nome, title: nome, lines: [], unit: preco, qty: 1, tag});
@@ -855,7 +873,7 @@ function renderCart() {
 $('#items').addEventListener('click', e => {
   const m = e.target.closest('[data-m]'), p = e.target.closest('[data-p]');
   if (m) { const i = cart[+m.dataset.m]; i.qty--; if (i.qty < 1) cart.splice(+m.dataset.m, 1); }
-  else if (p) cart[+p.dataset.p].qty++;
+  else if (p) cart[+p.dataset.p].qty = Math.min(99, cart[+p.dataset.p].qty + 1);
   else return;
   save(); refresh();
 });
@@ -880,7 +898,8 @@ function buildMsg() {
   } else L.push('Vou retirar na loja');
   if (T.pg[0] === 'Dinheiro') {
     const c = checaTroco(T);
-    L.push(`Pagamento: Dinheiro · troco para ${brl(c.v)}` + (c.troco ? ` (levar ${brl(c.troco)} de troco${aCombinar(T) ? ', sem contar a taxa' : ''})` : ' (valor exato)'));
+    if (c.sem) L.push('Pagamento: Dinheiro · não precisa de troco');
+    else L.push(`Pagamento: Dinheiro · troco para ${brl(c.v)}` + (c.troco ? ` (levar ${brl(c.troco)} de troco${aCombinar(T) ? ', sem contar a taxa' : ''})` : ' (valor exato)'));
   } else L.push('Pagamento: ' + T.pg[0]);
   return L.join('\n');
 }
@@ -895,8 +914,9 @@ function lerValor(s) {
 }
 const aCombinar = T => T.ent && $('#bairro').value === '-1';
 function checaTroco(T) {
+  if ($('#semTroco').checked) return {ok: true, sem: true, txt: ''};
   const v = lerValor(val('#troco')), tot = Math.round(T.total * 100) / 100, extra = aCombinar(T) ? ' + taxa de entrega' : '';
-  if (v === null) return {ok: false, txt: `Total: ${brl(tot)}${extra}. Se for pagar o valor exato, coloque ${brl(tot)}.`, faltando: true};
+  if (v === null) return {ok: false, txt: `Total: ${brl(tot)}${extra}. Se não precisar de troco, marque a opção acima.`, faltando: true};
   if (isNaN(v)) return {ok: false, txt: 'Digite só o valor, ex.: 100 ou 100,00.'};
   if (v < tot) return {ok: false, txt: `O troco tem que ser para ${brl(tot)}${extra} ou mais.`};
   const tr = Math.round((v - tot) * 100) / 100;
@@ -909,6 +929,7 @@ function mostraTroco(T, forcaErro) {
   return c;
 }
 $('#troco').addEventListener('input', () => mostraTroco(totais()));
+$('#semTroco').addEventListener('change', () => { $('#trocoCampo').hidden = $('#semTroco').checked; $('#err').textContent = ''; mostraTroco(totais()); });
 
 $('#review').onclick = () => {
   const T = totais(), miss = [];
@@ -918,11 +939,11 @@ $('#review').onclick = () => {
     if ($('#bairro').value === '') miss.push('bairro');
     if ($('#bairro').value === '-1' && !val('#bairroTxt')) miss.push('nome do bairro');
   }
+  if (T.ent && T.sub - T.desc < LOJA.entrega.minimo) { $('#err').textContent = `O pedido mínimo para entrega é ${brl(LOJA.entrega.minimo)}. Faltam ${brl(LOJA.entrega.minimo - T.sub + T.desc)}.`; return; }
   const dinheiro = T.pg[0] === 'Dinheiro', tc = dinheiro ? mostraTroco(T, true) : null;
-  if (dinheiro && tc.faltando) miss.push('troco para quanto');
+  if (dinheiro && tc.faltando) miss.push('troco para quanto (ou marque "Não preciso de troco")');
   if (miss.length) { $('#err').textContent = 'Preencha: ' + miss.join(', ') + '.'; return; }
   if (dinheiro && !tc.ok) { $('#err').textContent = tc.txt; $('#troco').focus(); return; }
-  if (T.ent && T.sub - T.desc < LOJA.entrega.minimo) { $('#err').textContent = `O pedido mínimo para entrega é ${brl(LOJA.entrega.minimo)}.`; return; }
   const msg = buildMsg();
   $('#msg').textContent = msg;
   const send = $('#send');
@@ -933,15 +954,24 @@ $('#review').onclick = () => {
 };
 $('#back').onclick = renderCart;
 $('#send').addEventListener('click', () => {
-  setTimeout(() => { cart = []; cupom = null; $('#cupom').value = ''; save(); refresh(); close('#ovC'); }, 400);
+  setTimeout(() => { cart = []; cupom = null; $('#cupom').value = ''; $('#troco').value = ''; $('#semTroco').checked = false; $('#trocoCampo').hidden = false; save(); refresh(); close('#ovC'); }, 400);
 });
 /* carrinho salvo de outra visita: usa o preço de hoje */
 { const atual = i => { if (i.tag === 'lanche') { const b = LANCHES.find(b => b.nome === i.title); return b ? b.preco : null; }
     for (const p of PORCOES) for (const t of p[2]) if (`${p[0]}${t[0] ? ' ' + t[0] : p[1] ? ' ' + p[1] : ''}` === i.title) return t[1];
     const c = CALDOS.concat(BEBIDAS).find(c => c[0] === i.title); return c ? c[1] : null; };
-  cart = cart.filter(i => { const p = atual(i); if (p === null) return false; i.unit = p; return true; }); save(); }
+  if (!Array.isArray(cart)) cart = [];
+  cart = cart.filter(i => {
+    if (!i || typeof i.title !== 'string' || typeof i.sig !== 'string') return false;
+    const p = atual(i); if (p === null) return false;
+    i.unit = p; i.qty = Math.min(99, Math.floor(Number(i.qty)));
+    i.lines = Array.isArray(i.lines) ? i.lines.filter(l => typeof l === 'string').slice(0, 5).map(l => l.slice(0, 220)) : [];
+    return i.qty >= 1;
+  }); save(); }
 const openCart = () => { renderCart(); open('#ovC'); };
-$('#openCart').onclick = openCart; $('#fbar').onclick = openCart;
+$('#openCart').onclick = openCart;
+/* a barra "Ver pedido" aparece embaixo do dedo: ignora o 2º toque de um toque duplo em "Adicionar" */
+$('#fbar').onclick = () => { if (Date.now() - fechouEm > 400) openCart(); };
 refresh();
 
 /* loja sem cupom: esconde o campo */
