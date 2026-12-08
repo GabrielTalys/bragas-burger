@@ -15,29 +15,29 @@
 const PRECOS = {
 
   // ARTESANAIS
-  "Braga's Burger":                      25,
-  "Smash Simples":                       25,
-  "Smash Duplo":                         32,
-  "Mec Shoyo Duplo":                     33,
+  "Braga's Burger":                      27,
+  "Smash Simples":                       26,
+  "Smash Duplo":                         35,
+  "Mec Shoyo Duplo":                     40,
   "Renanzinho":                          29,
   "Luk's":                               26,
   "Fast Burger":                         30,
-  "Galinheto":                           27,
+  "Galinhetto":                          28,
   "Senhor dos Anéis":                    27,
   "Pão com Linguiça":                    24,
   "Kid's":                               18,
-  "Cheddar Mec Bacon":                   26,
+  "Cheddar Mec Bacon":                   28,
   "X-Bermuda":                           27,
 
   // PICANHA
-  "Picanha Tudo":                        25,
-  "Picanha Cheddar Shoyo":               23,
+  "Picanha Tudo":                        26,
+  "Picanha Cheddar Shoyo":               25,
   "X-Picanha":                           17,
 
   // CLÁSSICOS DO BRAGA'S
   "Hambúrguer":                          10,
   "X-Burger":                            12,
-  "Superbonzão":                         24,
+  "Superbonzão":                         26,
   "X-Salada":                            13,
   "X-Bacon":                             14,
   "X-Bacon Salada":                      15,

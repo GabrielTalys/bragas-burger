@@ -653,7 +653,7 @@ const LANCHES = [
   B('artesanais', 'Renanzinho', 'Pão max, blend de costela, provolone empanado, picles de rabanete, salada e maionese da casa', ['patty', 'prov', 'rabanete', 'tomato', 'lettuce', 'sauce']),
   B('artesanais', "Luk's", 'Pão max, blend de costela, creme de queijo gorgonzola, cebola caramelizada no shoyo e maionese da casa', ['patty', 'gorg', 'caram', 'sauce']),
   B('artesanais', 'Fast Burger', 'Pão max, maionese da casa, picles de cebola roxa, blend de picanha empanado na farinha panko, queijo mussarela, alface e tomate', ['panko', 'cheese', 'onion', 'tomato', 'lettuce', 'sauce']),
-  B('artesanais', 'Galinheto', 'Pão max, maionese da casa, cebola roxa, filé de frango empanado na farinha panko, cream cheese, alface e tomate', ['panko', 'cream', 'onion', 'tomato', 'lettuce', 'sauce']),
+  B('artesanais', 'Galinhetto', 'Pão max, maionese da casa, cebola roxa, filé de frango empanado na farinha panko, cream cheese, alface e tomate', ['panko', 'cream', 'onion', 'tomato', 'lettuce', 'sauce']),
   B('artesanais', 'Senhor dos Anéis', 'Pão max, blend de costela, queijo mussarela, anel de cebola, ketchup de goiabada e maionese da casa', ['patty', 'cheese', 'ring', 'goiab', 'sauce']),
   B('artesanais', 'Pão com Linguiça', 'Pão baguete, linguiça artesanal defumada, queijo mussarela, vinagrete de chimichurri, alho torrado e ketchup de goiabada com cachaça', ['ling', 'cheese', 'chimi', 'goiab'], 'baguete'),
   B('artesanais', "Kid's", 'Pão max, blend de 80 g e queijo mussarela ou cheddar', ['patty', 'cheese'], 'max', {kids: 1}),
@@ -692,10 +692,10 @@ const PORCOES = [
 const comPreco = nomes => nomes.map(n => [n, preco(n), esgot(n)]).filter(x => x[1] !== null);
 const CALDOS = comPreco(['Caldo de abóbora', 'Caldo de mocotó', 'Caldo de frango com mandioca', 'Caldo de ervilha']);
 const BEBIDAS = comPreco(['Coca-Cola KS', 'Coca-Cola lata 350 ml', 'Guaraná Antarctica lata 350 ml', 'Fanta', 'H2OH!', 'Limoneto', 'Guaraviton', 'Del Valle (sabores)', 'Guaravita', 'Mate Leão', 'Heineken 600 ml', 'Original 600 ml']);
-const DESTAQUES = ['Fast Burger', 'Galinheto', "Braga's Burger", 'Smash Duplo', 'Picanha Tudo', 'Senhor dos Anéis'];
+const DESTAQUES = ['Fast Burger', 'Galinhetto', "Braga's Burger", 'Smash Duplo', 'Picanha Tudo', 'Senhor dos Anéis'];
 /* fotos reais tiradas do Instagram da loja */
 const FOTOS = {
-  'Fast Burger': 'img/fast-burger.webp', 'Galinheto': 'img/galinheto.webp', 'Smash Duplo': 'img/smash-duplo.webp',
+  'Fast Burger': 'img/fast-burger.webp', 'Galinhetto': 'img/galinheto.webp', 'Smash Duplo': 'img/smash-duplo.webp',
   'Senhor dos Anéis': 'img/senhor-dos-aneis.webp', 'X-Bermuda': 'img/x-bermuda.webp', 'Renanzinho': 'img/renanzinho.webp',
   'Mec Shoyo Duplo': 'img/mec-shoyo-duplo.webp'
 };
