@@ -5,6 +5,11 @@
    Pode escrever 27.50 ou 27,50.
    Não mude os nomes entre aspas.
    Item com preço apagado ou 0 some do site.
+   -----------------------------------------------------
+   ACABOU UM ITEM? Escreva  // esgotado  no fim da linha:
+       "X-Tudo":    18,  // esgotado
+   Ele aparece apagado no site e ninguém consegue pedir.
+   VOLTOU? É só apagar o  // esgotado
    ===================================================== */
 
 const PRECOS = {
