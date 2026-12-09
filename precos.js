@@ -60,24 +60,27 @@ const PRECOS = {
   "Linguiça acebolada":                  30,
 
   // CALDOS
-  "Caldo de abóbora":                    20,
-  "Caldo de mocotó":                     20,
-  "Caldo de frango com mandioca":        20,
-  "Caldo de ervilha":                    20,
+  "Caldo de abóbora":                    20,  // esgotado
+  "Caldo de mocotó":                     20,  // esgotado
+  "Caldo de frango com mandioca":        20,  // esgotado
+  "Caldo de ervilha":                    20,  // esgotado
 
   // BEBIDAS
   "Coca-Cola KS":                        6,
-  "Coca-Cola lata 350 ml":               6,
-  "Guaraná Antarctica lata 350 ml":      6,
-  "Fanta":                               6,
+  "Coca-Cola lata 350 ml":               8,
+  "Guaraná Antarctica lata 350 ml":      8,
+  "Fanta":                               8,
   "H2OH!":                               7,
   "Limoneto":                            6,
   "Guaraviton":                          5,
-  "Del Valle (sabores)":                 6,
+  "Del Valle (sabores)":                 8,
   "Guaravita":                           3,
   "Mate Leão":                           6,
-  "Heineken 600 ml":                     16,
-  "Original 600 ml":                     14
+
+  // CERVEJAS
+  "Heineken long neck":                  12,
+  "Original long neck":                  0,   // falta o preço: troque o 0
+  "Antarctica latão":                    10
 };
 
 /* =====================================================

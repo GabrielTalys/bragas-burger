@@ -693,16 +693,16 @@ const CATS = [
 /* tamanhos das porções; o preço de cada um fica no precos.js como "Nome tamanho" */
 const PORCOES = [
   ['Fritas', '', ['200 g', '400 g']],
-  ['Fritas completa', '', ['']],
+  ['Fritas completa', '', [''], 'Cheddar e farofa de bacon'],
   ['Fritas rústicas', '', ['200 g', '400 g']],
   ['Anel de cebola', '', ['200 g', '400 g']],
   ['Isca de frango', '', ['200 g', '400 g']],
   ['Linguiça com fritas', '400 g', ['']],
   ['Linguiça acebolada', '400 g', ['']]
-].map(p => [p[0], p[1], p[2].map(t => { const n = p[0] + (t ? ' ' + t : ''); return [t, preco(n), esgot(n)]; }).filter(t => t[1] !== null)]).filter(p => p[2].length);
+].map(p => [p[0], p[1], p[2].map(t => { const n = p[0] + (t ? ' ' + t : ''); return [t, preco(n), esgot(n)]; }).filter(t => t[1] !== null), p[3] || '']).filter(p => p[2].length);
 const comPreco = nomes => nomes.map(n => [n, preco(n), esgot(n)]).filter(x => x[1] !== null);
 const CALDOS = comPreco(['Caldo de abóbora', 'Caldo de mocotó', 'Caldo de frango com mandioca', 'Caldo de ervilha']);
-const BEBIDAS = comPreco(['Coca-Cola KS', 'Coca-Cola lata 350 ml', 'Guaraná Antarctica lata 350 ml', 'Fanta', 'H2OH!', 'Limoneto', 'Guaraviton', 'Del Valle (sabores)', 'Guaravita', 'Mate Leão', 'Heineken 600 ml', 'Original 600 ml']);
+const BEBIDAS = comPreco(['Coca-Cola KS', 'Coca-Cola lata 350 ml', 'Guaraná Antarctica lata 350 ml', 'Fanta', 'H2OH!', 'Limoneto', 'Guaraviton', 'Del Valle (sabores)', 'Guaravita', 'Mate Leão', 'Heineken long neck', 'Original long neck', 'Antarctica latão']);
 const DESTAQUES = ['Fast Burger', 'Galinhetto', "Braga's Burger", 'Smash Duplo', 'Picanha Tudo', 'Senhor dos Anéis'];
 /* fotos reais tiradas do Instagram da loja */
 const FOTOS = {
@@ -730,7 +730,7 @@ const FOTOS = {
   'Smash Simples': 'img/smash-simples.webp',
   "Braga's Burger": 'img/bragas-burger.webp'
 };
-const IMG = {"Fritas": "img/fritas.webp", "Fritas completa": "img/fritas-completa.webp", "Fritas rústicas": "img/fritas-rusticas.webp", "Anel de cebola": "img/anel-de-cebola.webp", "Isca de frango": "img/isca-de-frango.webp", "Linguiça com fritas": "img/linguica-com-fritas.webp", "Linguiça acebolada": "img/linguica-acebolada.webp", "Caldo de abóbora": "img/caldo-de-abobora.webp", "Caldo de mocotó": "img/caldo-de-mocoto.webp", "Caldo de frango com mandioca": "img/caldo-de-frango-com-mandioca.webp", "Caldo de ervilha": "img/caldo-de-ervilha.webp", "Coca-Cola KS": "img/coca-cola-ks.webp", "Coca-Cola lata 350 ml": "img/coca-cola-lata-350-ml.webp", "_lata": "img/lata.webp", "_limao": "img/limao.webp", "Del Valle (sabores)": "img/del-valle-sabores.webp", "Mate Leão": "img/mate-leao.webp", "Heineken 600 ml": "img/heineken-600-ml.webp", "Original 600 ml": "img/original-600-ml.webp", "Guaraná Antarctica lata 350 ml": "img/guarana-antarctica-lata-350-ml.webp", "Fanta": "img/fanta.webp", "H2OH!": "img/h2oh.webp", "Limoneto": "img/limoneto.webp", "Guaraviton": "img/guaraviton.webp"};
+const IMG = {"Fritas": "img/fritas.webp", "Fritas completa": "img/fritas-completa.webp", "Fritas rústicas": "img/fritas-rusticas.webp", "Anel de cebola": "img/anel-de-cebola.webp", "Isca de frango": "img/isca-de-frango.webp", "Linguiça com fritas": "img/linguica-com-fritas.webp", "Linguiça acebolada": "img/linguica-acebolada.webp", "Caldo de abóbora": "img/caldo-de-abobora.webp", "Caldo de mocotó": "img/caldo-de-mocoto.webp", "Caldo de frango com mandioca": "img/caldo-de-frango-com-mandioca.webp", "Caldo de ervilha": "img/caldo-de-ervilha.webp", "Coca-Cola KS": "img/coca-cola-ks.webp", "Coca-Cola lata 350 ml": "img/coca-cola-lata-350-ml.webp", "_lata": "img/lata.webp", "_limao": "img/limao.webp", "Del Valle (sabores)": "img/del-valle-sabores.webp", "Mate Leão": "img/mate-leao.webp", "Guaraná Antarctica lata 350 ml": "img/guarana-antarctica-lata-350-ml.webp", "Fanta": "img/fanta.webp", "H2OH!": "img/h2oh.webp", "Limoneto": "img/limoneto.webp", "Guaraviton": "img/guaraviton.webp"};
 const SELO = {'Fast Burger': 'Campeão de vendas', "Braga's Burger": 'Leva o nome da casa'};
 
 const $ = s => document.querySelector(s);
@@ -758,8 +758,8 @@ $('#menu').innerHTML = `
  <section class="cat" id="${c.id}"><div class="sh"><div><h2>${esc(c.nome)}</h2><p class="sub">${esc(c.sub)}</p></div></div>
   ${c.id === 'classicos' ? `<div class="cl">${LANCHES.filter(b => b.cat === c.id).map(mini).join('')}</div>` : `<div class="list">${LANCHES.filter(b => b.cat === c.id).map(card).join('')}</div>`}</section>`).join('') + `
  <section class="cat" id="porcoes"><div class="sh"><div><h2>Porções</h2><p class="sub">Pra dividir com a galera</p></div></div>
-  <div class="porc">${PORCOES.map((p, i) => `<div class="prow">${IMG[p[0]] ? `<span class="th sq"><img src="${IMG[p[0]]}" alt="" loading="lazy"></span>` : ''}<span class="n">${esc(p[0])}${p[1] ? `<small>${esc(p[1])}</small>` : ''}</span><div class="sz">${p[2].map((s, j) => `<button${s[2] ? ' class="esg"' : ''} data-por="${i}" data-s="${j}" aria-label="${s[2] ? 'Esgotado' : 'Adicionar'} ${esc(p[0])} ${esc(s[0])}"${dis(s[2])}>${s[0] ? `<span>${esc(s[0])}</span>` : ''}<b>${pr(s[1], s[2])}</b>${s[2] ? '' : ' +'}</button>`).join('')}</div></div>`).join('')}</div></section>
- <section class="cat" id="caldos"><div class="sh"><div><h2>Caldos</h2><p class="sub">${(cv => cv.length && cv.every(c => c[1] === cv[0][1]) ? `Quentinhos, ${brl(cv[0][1])} cada` : 'Quentinhos')(CALDOS.filter(c => !c[2]))}</p></div></div>
+  <div class="porc">${PORCOES.map((p, i) => `<div class="prow">${IMG[p[0]] ? `<span class="th sq"><img src="${IMG[p[0]]}" alt="" loading="lazy"></span>` : ''}<span class="n">${esc(p[0])}${p[1] ? `<small>${esc(p[1])}</small>` : ''}${p[3] ? `<small>${esc(p[3])}</small>` : ''}</span><div class="sz">${p[2].map((s, j) => `<button${s[2] ? ' class="esg"' : ''} data-por="${i}" data-s="${j}" aria-label="${s[2] ? 'Esgotado' : 'Adicionar'} ${esc(p[0])} ${esc(s[0])}"${dis(s[2])}>${s[0] ? `<span>${esc(s[0])}</span>` : ''}<b>${pr(s[1], s[2])}</b>${s[2] ? '' : ' +'}</button>`).join('')}</div></div>`).join('')}</div></section>
+ <section class="cat" id="caldos"><div class="sh"><div><h2>Caldos</h2><p class="sub">${(cv => !cv.length ? 'Esgotados no momento' : cv.every(c => c[1] === cv[0][1]) ? `Quentinhos, ${brl(cv[0][1])} cada` : 'Quentinhos')(CALDOS.filter(c => !c[2]))}</p></div></div>
   <div class="drinks">${CALDOS.map((b, i) => `<div class="row${b[2] ? ' esg' : ''}">${IMG[b[0]] ? `<span class="th sq"><img src="${IMG[b[0]]}" alt="" loading="lazy"></span>` : ''}<span>${esc(b[0])}</span><b>${pr(b[1], b[2])}</b><button class="mini" data-x="c" data-i="${i}" aria-label="${b[2] ? 'Esgotado' : 'Adicionar'} ${esc(b[0])}"${dis(b[2])}>+</button></div>`).join('')}</div></section>
  <section class="cat" id="bebidas"><div class="sh"><h2>Bebidas</h2></div>
   <div class="drinks">${BEBIDAS.map((b, i) => `<div class="row${b[2] ? ' esg' : ''}">${IMG[b[0]] ? `<span class="th sq"><img src="${IMG[b[0]]}" alt="" loading="lazy"></span>` : `<span class="th sq nm">${esc(b[0])}</span>`}<span>${esc(b[0])}</span><b>${pr(b[1], b[2])}</b><button class="mini" data-x="d" data-i="${i}" aria-label="${b[2] ? 'Esgotado' : 'Adicionar'} ${esc(b[0])}"${dis(b[2])}>+</button></div>`).join('')}</div></section>`;
