@@ -622,9 +622,15 @@ const LOJA = {
   horarios: {0: ['19:00','01:30'], 1: null, 2: null, 3: ['19:00','00:00'], 4: ['19:00','00:00'], 5: ['19:00','02:00','até tarde'], 6: ['19:00','02:00','até tarde']},
   // PROVISÓRIO: pedido mínimo e tempos ainda não confirmados com a loja
   entrega: {tempo: '30–50 min', retirada: '20 min', minimo: 20,
-    bairros: [['Miguel Pereira (até o Clube Velho)', 4], ['Paty do Alferes', 8], ['Arcozelo', 10]],
-    outro: 'Outro lugar em Miguel Pereira',
-    naoEntrega: ['São José das Rolinhas', 'Fragoso']},
+    // [nome, taxa, cidade] — a lista "Onde entregar" separa por cidade
+    bairros: [
+      ...['Alegria', 'Aleluia', 'Alto da Boa Vista', 'Alto da Ramada', 'Aninha Moura', 'Barão de Javary', 'Boa Vista', 'Centro',
+          'Chaumière', 'Clube Velho', 'Conceição', 'Governador Portela', 'Lagoinha', 'Pantanal', 'Pantrezina', 'Plante Café',
+          'Praça da Ponte', 'Ramada', 'Retiro das Palmeiras', 'São Judas Tadeu', 'Vila Suíssa'].map(n => [n, 4, 'Miguel Pereira']),
+      ['Paty do Alferes', 8, 'Paty do Alferes'], ['Arcozelo', 10, 'Paty do Alferes']],
+    resumo: [['Miguel Pereira (todos os bairros atendidos)', 4], ['Paty do Alferes', 8], ['Arcozelo', 10]],
+    outro: 'Não achei meu bairro',
+    naoEntrega: ['Alto do Catete', 'Arcádia', 'Conrado', 'Cruz das Almas', 'Fragoso', 'Lagoa das Lontras', 'Marcos da Costa', 'Santa Branca', 'São José das Rolinhas', 'Vera Cruz']},
   contador: '',  // código do GoatCounter (ex.: 'bragas' de bragas.goatcounter.com). Vazio = desligado
   pagamentos: [['PIX', 0], ['Dinheiro', 0], ['Cartão de débito', 0], ['Cartão de crédito', 0]],
   cupons: {}  // preenchido pelo CUPOM do precos.js
@@ -864,7 +870,7 @@ function renderStatus() {
 renderStatus();
 const statusTimer = setInterval(renderStatus, 60000);
 if ($('#horarios')) $('#horarios').innerHTML = [1,2,3,4,5,6,0].map(i => `<li><span>${DIAS[i][0].toUpperCase() + DIAS[i].slice(1)}</span><b>${LOJA.horarios[i] ? LOJA.horarios[i][0] + ' – ' + (LOJA.horarios[i][2] || LOJA.horarios[i][1]) : 'Fechado'}</b></li>`).join('');
-if ($('#bairrosInfo')) $('#bairrosInfo').innerHTML = LOJA.entrega.bairros.map(b => `<li><span>${esc(b[0])}</span><b>${brl(b[1])}</b></li>`).join('') + `<li><span>${esc(LOJA.entrega.outro)}</span><b>a combinar</b></li><li><span>Pedido mínimo</span><b>${brl(LOJA.entrega.minimo)}</b></li>` + (LOJA.entrega.naoEntrega.length ? `<li><span>Não entregamos em ${esc(LOJA.entrega.naoEntrega.join(' e '))}</span></li>` : '');
+if ($('#bairrosInfo')) $('#bairrosInfo').innerHTML = LOJA.entrega.resumo.map(b => `<li><span>${esc(b[0])}</span><b>${brl(b[1])}</b></li>`).join('') + `<li><span>Outro lugar</span><b>a combinar</b></li><li><span>Pedido mínimo</span><b>${brl(LOJA.entrega.minimo)}</b></li>` + (LOJA.entrega.naoEntrega.length ? `<li><span>Não entregamos em: ${esc(LOJA.entrega.naoEntrega.slice(0, -1).join(', ') + ' e ' + LOJA.entrega.naoEntrega.slice(-1))}</span></li>` : '');
 
 /* ---- cupom ---- */
 let cupom = null;
@@ -880,7 +886,10 @@ function aplicarCupom() {
 const val = id => $(id).value.trim();
 const tipo = () => document.querySelector('input[name=tipo]:checked').value;
 $('#pag').innerHTML = LOJA.pagamentos.map((p, i) => `<option value="${i}">${esc(p[0])}${p[1] ? ` (+${Math.round(p[1] * 100)}%)` : ''}</option>`).join('');
-$('#bairro').innerHTML = '<option value="">Escolha onde entregar</option>' + LOJA.entrega.bairros.map((b, i) => `<option value="${i}">${esc(b[0])} · ${brl(b[1])}</option>`).join('') + `<option value="-1">${esc(LOJA.entrega.outro)} (taxa a combinar)</option>`;
+{ const cid = [...new Set(LOJA.entrega.bairros.map(b => b[2]))];
+  $('#bairro').innerHTML = '<option value="">Escolha seu bairro</option>' + cid.map(c => `<optgroup label="${esc(c)}">` +
+    LOJA.entrega.bairros.map((b, i) => [b, i]).filter(([b]) => b[2] === c).map(([b, i]) => `<option value="${i}">${esc(b[0])} · ${brl(b[1])}</option>`).join('') + '</optgroup>').join('') +
+    `<optgroup label="Outro lugar"><option value="-1">${esc(LOJA.entrega.outro)} (a combinar com a loja)</option></optgroup>`; }
 function totais() {
   const sub = subtotal(), ent = tipo() === 'Entrega';
   const desc = cupom && cupom.pct ? Math.round(sub * cupom.pct) / 100 : 0;
@@ -942,7 +951,7 @@ function buildMsg() {
   L.push(`*Total: ${brl(T.total)}*`, '');
   L.push('Nome: ' + val('#nome'));
   if (T.ent) {
-    const bv = $('#bairro').value, bairro = bv === '-1' ? val('#bairroTxt') + ' (taxa a combinar)' : LOJA.entrega.bairros[+bv][0];
+    const bv = $('#bairro').value, bairro = bv === '-1' ? val('#bairroTxt') + ' (taxa a combinar)' : (b => b[0] === b[2] ? b[0] : `${b[0]}, ${b[2]}`)(LOJA.entrega.bairros[+bv]);
     L.push(`Entrega: ${val('#rua')} · ${bairro}`);
     if (val('#ref')) L.push('Referência: ' + val('#ref'));
   } else L.push('Vou retirar na loja');
@@ -991,7 +1000,7 @@ $('#review').onclick = () => {
   }
   if (T.ent && $('#bairro').value === '-1') {
     const onde = normNome(val('#bairroTxt'));
-    const fora = LOJA.entrega.naoEntrega.find(l => onde.includes(normNome(l).replace(/^sao jose das /, '')));
+    const fora = LOJA.entrega.naoEntrega.find(l => new RegExp('\\b' + normNome(l).replace(/^sao jose das /, '(sao jose das )?').replace(/^marcos /, 'marcos? ') + '\\b').test(onde));
     if (fora) { $('#err').textContent = `Desculpe, não entregamos em ${fora}. Você pode escolher Retirada no balcão.`; return; }
   }
   if (T.ent && T.sub - T.desc < LOJA.entrega.minimo) { $('#err').textContent = `O pedido mínimo para entrega é ${brl(LOJA.entrega.minimo)}. Faltam ${brl(LOJA.entrega.minimo - T.sub + T.desc)}.`; return; }
