@@ -78,9 +78,9 @@ const PRECOS = {
   "Mate Leão":                           6,
 
   // CERVEJAS
-  "Heineken long neck":                  12,
-  "Original long neck":                  0,   // falta o preço: troque o 0
-  "Antarctica latão":                    10
+  "Heineken long neck 330 ml":           12,
+  "Original latão 473 ml":               10,
+  "Antarctica latão 473 ml":             10
 };
 
 /* =====================================================

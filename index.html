@@ -702,7 +702,7 @@ const PORCOES = [
 ].map(p => [p[0], p[1], p[2].map(t => { const n = p[0] + (t ? ' ' + t : ''); return [t, preco(n), esgot(n)]; }).filter(t => t[1] !== null), p[3] || '']).filter(p => p[2].length);
 const comPreco = nomes => nomes.map(n => [n, preco(n), esgot(n)]).filter(x => x[1] !== null);
 const CALDOS = comPreco(['Caldo de abóbora', 'Caldo de mocotó', 'Caldo de frango com mandioca', 'Caldo de ervilha']);
-const BEBIDAS = comPreco(['Coca-Cola KS', 'Coca-Cola lata 350 ml', 'Guaraná Antarctica lata 350 ml', 'Fanta', 'H2OH!', 'Limoneto', 'Guaraviton', 'Del Valle (sabores)', 'Guaravita', 'Mate Leão', 'Heineken long neck', 'Original long neck', 'Antarctica latão']);
+const BEBIDAS = comPreco(['Coca-Cola KS', 'Coca-Cola lata 350 ml', 'Guaraná Antarctica lata 350 ml', 'Fanta', 'H2OH!', 'Limoneto', 'Guaraviton', 'Del Valle (sabores)', 'Guaravita', 'Mate Leão', 'Heineken long neck 330 ml', 'Original latão 473 ml', 'Antarctica latão 473 ml']);
 const DESTAQUES = ['Fast Burger', 'Galinhetto', "Braga's Burger", 'Smash Duplo', 'Picanha Tudo', 'Senhor dos Anéis'];
 /* fotos reais tiradas do Instagram da loja */
 const FOTOS = {
@@ -730,7 +730,7 @@ const FOTOS = {
   'Smash Simples': 'img/smash-simples.webp',
   "Braga's Burger": 'img/bragas-burger.webp'
 };
-const IMG = {"Fritas": "img/fritas.webp", "Fritas completa": "img/fritas-completa.webp", "Fritas rústicas": "img/fritas-rusticas.webp", "Anel de cebola": "img/anel-de-cebola.webp", "Isca de frango": "img/isca-de-frango.webp", "Linguiça com fritas": "img/linguica-com-fritas.webp", "Linguiça acebolada": "img/linguica-acebolada.webp", "Caldo de abóbora": "img/caldo-de-abobora.webp", "Caldo de mocotó": "img/caldo-de-mocoto.webp", "Caldo de frango com mandioca": "img/caldo-de-frango-com-mandioca.webp", "Caldo de ervilha": "img/caldo-de-ervilha.webp", "Coca-Cola KS": "img/coca-cola-ks.webp", "Coca-Cola lata 350 ml": "img/coca-cola-lata-350-ml.webp", "_lata": "img/lata.webp", "_limao": "img/limao.webp", "Del Valle (sabores)": "img/del-valle-sabores.webp", "Mate Leão": "img/mate-leao.webp", "Guaraná Antarctica lata 350 ml": "img/guarana-antarctica-lata-350-ml.webp", "Fanta": "img/fanta.webp", "H2OH!": "img/h2oh.webp", "Limoneto": "img/limoneto.webp", "Guaraviton": "img/guaraviton.webp"};
+const IMG = {"Fritas": "img/fritas.webp", "Fritas completa": "img/fritas-completa.webp", "Fritas rústicas": "img/fritas-rusticas.webp", "Anel de cebola": "img/anel-de-cebola.webp", "Isca de frango": "img/isca-de-frango.webp", "Linguiça com fritas": "img/linguica-com-fritas.webp", "Linguiça acebolada": "img/linguica-acebolada.webp", "Caldo de abóbora": "img/caldo-de-abobora.webp", "Caldo de mocotó": "img/caldo-de-mocoto.webp", "Caldo de frango com mandioca": "img/caldo-de-frango-com-mandioca.webp", "Caldo de ervilha": "img/caldo-de-ervilha.webp", "Coca-Cola KS": "img/coca-cola-ks.webp", "Coca-Cola lata 350 ml": "img/coca-cola-lata-350-ml.webp", "_lata": "img/lata.webp", "_limao": "img/limao.webp", "Del Valle (sabores)": "img/del-valle-sabores.webp", "Mate Leão": "img/mate-leao.webp", "Guaraná Antarctica lata 350 ml": "img/guarana-antarctica-lata-350-ml.webp", "Fanta": "img/fanta.webp", "H2OH!": "img/h2oh.webp", "Limoneto": "img/limoneto.webp", "Guaraviton": "img/guaraviton.webp", "Heineken long neck 330 ml": "img/heineken-long-neck.webp", "Original latão 473 ml": "img/original-latao.webp", "Antarctica latão 473 ml": "img/antarctica-latao.webp"};
 const SELO = {'Fast Burger': 'Campeão de vendas', "Braga's Burger": 'Leva o nome da casa'};
 
 const $ = s => document.querySelector(s);
