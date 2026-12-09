@@ -217,6 +217,8 @@ header{background:rgba(11,11,11,.88)}
 .cl button{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:10px 14px;text-align:left}
 .cl button:hover{border-color:#4a4a4a}
 .cl .ph{width:74px;flex:none}
+.cl .ph.real{width:74px;height:74px;border-radius:14px;overflow:hidden;filter:none;box-shadow:0 8px 18px rgba(0,0,0,.45)}
+.cl .ph.real img{width:100%;height:100%;object-fit:cover;display:block}
 .cl .tx{flex:1}
 .cl h3{margin:0;font-size:19px}
 .cl p{margin:2px 0 0;color:var(--mut);font-size:13.5px;line-height:1.35}
@@ -394,7 +396,7 @@ footer.ft2 .since{display:block;text-align:center;margin-top:30px;padding-top:18
   <div><h3>Horários</h3><ul class="ilist" id="horarios"></ul></div>
   <div><h3>Taxa de entrega</h3><ul class="ilist" id="bairrosInfo"></ul></div>
   <div><h3>Pagamento</h3><p>PIX, dinheiro, débito e crédito.</p></div>
-  <p class="exnote">Fotos de porções, caldos e bebidas: Unsplash, ilustrativas. Prévia do site. Alguns preços (porções, caldos e bebidas) e o pedido mínimo ainda são provisórios, para conferir com a loja.</p>
+  <p class="exnote">Imagens meramente ilustrativas. Prévia do site. Alguns preços (porções, caldos e bebidas) e o pedido mínimo ainda são provisórios, para conferir com a loja.</p>
 </div></div>
 <footer class="ft2"><div class="wrap ftg">
   <img class="flogo" src="img/logo.webp" alt="Braga's Burger e Petiscaria, desde 2020">
@@ -706,7 +708,27 @@ const DESTAQUES = ['Fast Burger', 'Galinhetto', "Braga's Burger", 'Smash Duplo',
 const FOTOS = {
   'Fast Burger': 'img/fast-burger.webp', 'Galinhetto': 'img/galinheto.webp', 'Smash Duplo': 'img/smash-duplo.webp',
   'Senhor dos Anéis': 'img/senhor-dos-aneis.webp', 'X-Bermuda': 'img/x-bermuda.webp', 'Renanzinho': 'img/renanzinho.webp',
-  'Mec Shoyo Duplo': 'img/mec-shoyo-duplo.webp'
+  'Mec Shoyo Duplo': 'img/mec-shoyo-duplo.webp',
+  // fotos ilustrativas (geradas a partir dos ingredientes do cardápio)
+  'X-Tudo': 'img/x-tudo.webp',
+  'X-Egg Salada': 'img/x-egg-salada.webp',
+  'X-Egg Bacon': 'img/x-egg-bacon.webp',
+  'X-Egg': 'img/x-egg.webp',
+  'X-Bacon Salada': 'img/x-bacon-salada.webp',
+  'X-Bacon': 'img/x-bacon.webp',
+  'X-Salada': 'img/x-salada.webp',
+  'Superbonzão': 'img/superbonzao.webp',
+  'X-Burger': 'img/x-burger.webp',
+  'Hambúrguer': 'img/hamburguer.webp',
+  'X-Picanha': 'img/x-picanha.webp',
+  'Picanha Cheddar Shoyo': 'img/picanha-cheddar-shoyo.webp',
+  'Picanha Tudo': 'img/picanha-tudo.webp',
+  'Cheddar Mec Bacon': 'img/cheddar-mec-bacon.webp',
+  "Kid's": 'img/kids.webp',
+  'Pão com Linguiça': 'img/pao-com-linguica.webp',
+  "Luk's": 'img/luks.webp',
+  'Smash Simples': 'img/smash-simples.webp',
+  "Braga's Burger": 'img/bragas-burger.webp'
 };
 const IMG = {"Fritas": "img/fritas.webp", "Fritas completa": "img/fritas-completa.webp", "Fritas rústicas": "img/fritas-rusticas.webp", "Anel de cebola": "img/anel-de-cebola.webp", "Isca de frango": "img/isca-de-frango.webp", "Linguiça com fritas": "img/linguica-com-fritas.webp", "Linguiça acebolada": "img/linguica-acebolada.webp", "Caldo de abóbora": "img/caldo-de-abobora.webp", "Caldo de mocotó": "img/caldo-de-mocoto.webp", "Caldo de frango com mandioca": "img/caldo-de-frango-com-mandioca.webp", "Caldo de ervilha": "img/caldo-de-ervilha.webp", "Coca-Cola KS": "img/coca-cola-ks.webp", "Coca-Cola lata 350 ml": "img/coca-cola-lata-350-ml.webp", "_lata": "img/lata.webp", "_limao": "img/limao.webp", "Del Valle (sabores)": "img/del-valle-sabores.webp", "Mate Leão": "img/mate-leao.webp", "Heineken 600 ml": "img/heineken-600-ml.webp", "Original 600 ml": "img/original-600-ml.webp", "Guaraná Antarctica lata 350 ml": "img/guarana-antarctica-lata-350-ml.webp", "Fanta": "img/fanta.webp", "H2OH!": "img/h2oh.webp", "Limoneto": "img/limoneto.webp", "Guaraviton": "img/guaraviton.webp"};
 const SELO = {'Fast Burger': 'Campeão de vendas', "Braga's Burger": 'Leva o nome da casa'};
@@ -726,7 +748,7 @@ $('#tabs').innerHTML = '<a href="#destaques">Mais pedidos</a>' + CATS.map(c => `
 const thumb = b => FOTOS[b.nome] ? `<div class="ph real"><img src="${FOTOS[b.nome]}" alt="${esc(b.nome)}" loading="lazy"></div>` : `<div class="ph">${pic(b)}</div>`;
 const dis = e => e ? ' disabled aria-disabled="true"' : '';
 const card = b => `<button class="item rv${b.esg ? ' esg' : ''}" data-f="${b.id}"${dis(b.esg)}><div class="tx">${SELO[b.nome] ? `<span class="ib">${SELO[b.nome]}</span>` : ''}<h3>${esc(b.nome)}</h3><p>${esc(b.desc)}</p><span class="pr">${pr(b.preco, b.esg)}</span></div>${thumb(b)}</button>`;
-const mini = b => `<button${b.esg ? ' class="esg"' : ''} data-f="${b.id}"${dis(b.esg)}><div class="ph">${pic(b)}</div><div class="tx"><h3>${esc(b.nome)}</h3><p>${esc(b.desc.replace('Pão brioche, ', ''))}</p></div><b>${pr(b.preco, b.esg)}</b></button>`;
+const mini = b => `<button${b.esg ? ' class="esg"' : ''} data-f="${b.id}"${dis(b.esg)}>${FOTOS[b.nome] ? `<div class="ph real"><img src="${FOTOS[b.nome]}" alt="${esc(b.nome)}" loading="lazy"></div>` : `<div class="ph">${pic(b)}</div>`}<div class="tx"><h3>${esc(b.nome)}</h3><p>${esc(b.desc.replace('Pão brioche, ', ''))}</p></div><b>${pr(b.preco, b.esg)}</b></button>`;
 $('#menu').innerHTML = `
  <section class="cat" id="destaques"><div class="sh"><div><h2>Os <em>mais pedidos</em></h2><p class="sub">Deslize pro lado e escolha o seu</p></div></div>
   <div class="rail" id="rail">${DESTAQUES.map(n => LANCHES.find(b => b.nome === n)).filter(Boolean).map(b => FOTOS[b.nome]
