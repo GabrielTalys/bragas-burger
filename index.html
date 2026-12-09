@@ -432,7 +432,7 @@ footer.ft2 .since{display:block;text-align:center;margin-top:30px;padding-top:18
       <label class="f" for="nome">Seu nome</label><input type="text" id="nome" maxlength="60" autocomplete="name">
       <div id="endBox">
         <label class="f" for="bairro">Onde entregar</label><select id="bairro"></select>
-        <div id="bairroOutro" hidden><label class="f" for="bairroTxt">Qual bairro ou localidade?</label><input type="text" id="bairroTxt" maxlength="60"></div>
+        <div id="bairroOutro" hidden><label class="f" for="bairroTxt" id="bairroLbl">Qual bairro ou localidade?</label><input type="text" id="bairroTxt" maxlength="60"></div>
         <label class="f" for="rua">Rua e número</label><input type="text" id="rua" maxlength="120" autocomplete="street-address">
         <label class="f" for="ref">Referência</label><input type="text" id="ref" maxlength="120" placeholder="Opcional">
       </div>
@@ -622,12 +622,12 @@ const LOJA = {
   horarios: {0: ['19:00','01:30'], 1: null, 2: null, 3: ['19:00','00:00'], 4: ['19:00','00:00'], 5: ['19:00','02:00','até tarde'], 6: ['19:00','02:00','até tarde']},
   // PROVISÓRIO: pedido mínimo e tempos ainda não confirmados com a loja
   entrega: {tempo: '30–50 min', retirada: '20 min', minimo: 20,
-    // [nome, taxa, cidade] — a lista "Onde entregar" separa por cidade
+    // [nome, taxa, cidade, pergunta] — a lista separa por cidade; com 'pergunta', abre o campo de bairro (obrigatório)
     bairros: [
       ...['Alegria', 'Aleluia', 'Alto da Boa Vista', 'Alto da Ramada', 'Aninha Moura', 'Barão de Javary', 'Boa Vista', 'Centro',
           'Chaumière', 'Clube Velho', 'Conceição', 'Governador Portela', 'Lagoinha', 'Pantanal', 'Pantrezina', 'Plante Café',
           'Praça da Ponte', 'Ramada', 'Retiro das Palmeiras', 'São Judas Tadeu', 'Vila Suíssa'].map(n => [n, 4, 'Miguel Pereira']),
-      ['Paty do Alferes', 8, 'Paty do Alferes'], ['Arcozelo', 10, 'Paty do Alferes']],
+      ['Paty do Alferes', 8, 'Paty do Alferes', 'Qual bairro em Paty do Alferes?'], ['Arcozelo', 10, 'Paty do Alferes']],
     resumo: [['Miguel Pereira (todos os bairros atendidos)', 4], ['Paty do Alferes', 8], ['Arcozelo', 10]],
     outro: 'Não achei meu bairro',
     naoEntrega: ['Alto do Catete', 'Arcádia', 'Conrado', 'Cruz das Almas', 'Fragoso', 'Lagoa das Lontras', 'Marcos da Costa', 'Santa Branca', 'São José das Rolinhas', 'Vera Cruz']},
@@ -917,7 +917,9 @@ function renderCart() {
   $('#ups').innerHTML = ups.length ? `<p class="uh">Que tal adicionar?</p><div class="ul">${ups.map((u, k) => `<button class="up" data-u="${u.id}"><span><b>${esc(u.nome)}</b><small>${esc(u.desc)}</small></span><em>${brl(u.preco)}</em><i aria-hidden="true">+</i></button>`).join('')}</div>` : '';
   const T = totais(), mn = LOJA.entrega.minimo;
   $('#endBox').hidden = !T.ent;
-  $('#bairroOutro').hidden = $('#bairro').value !== '-1';
+  { const bv = $('#bairro').value, b = LOJA.entrega.bairros[+bv];
+    $('#bairroOutro').hidden = !(bv === '-1' || (b && b[3]));
+    $('#bairroLbl').textContent = bv === '-1' ? 'Qual bairro ou localidade?' : (b && b[3]) || ''; }
   $('#trocoBox').hidden = T.pg[0] !== 'Dinheiro';
   if (T.pg[0] === 'Dinheiro') mostraTroco(T);
   const msg = $('#cupMsg'); msg.className = 'note ok'; msg.textContent = cupom ? `Cupom ${cupom.cod} aplicado: ${cupom.txt}` : '';
@@ -939,6 +941,7 @@ $('#items').addEventListener('click', e => {
 $('#ups').addEventListener('click', e => { const b = e.target.closest('[data-u]'); if (b) UPSELL().find(u => u.id === b.dataset.u).add(); });
 /* só redesenha o carrinho quando muda algo que mexe no valor (texto digitado não redesenha, pra não perder o toque no + / −) */
 $('#checkout').addEventListener('change', e => { if (e.target.name === 'tipo' || ['bairro', 'pag'].includes(e.target.id)) renderCart(); });
+$('#bairro').addEventListener('change', () => { $('#bairroTxt').value = ''; });  /* trocou de lugar: o bairro digitado antes não vale mais */
 $('#aplicar').onclick = aplicarCupom;
 $('#cupom').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); aplicarCupom(); } });
 function buildMsg() {
@@ -951,7 +954,7 @@ function buildMsg() {
   L.push(`*Total: ${brl(T.total)}*`, '');
   L.push('Nome: ' + val('#nome'));
   if (T.ent) {
-    const bv = $('#bairro').value, bairro = bv === '-1' ? val('#bairroTxt') + ' (taxa a combinar)' : (b => b[0] === b[2] ? b[0] : `${b[0]}, ${b[2]}`)(LOJA.entrega.bairros[+bv]);
+    const bv = $('#bairro').value, bairro = bv === '-1' ? val('#bairroTxt') + ' (taxa a combinar)' : (b => b[3] ? `${val('#bairroTxt')}, ${b[2]}` : b[0] === b[2] ? b[0] : `${b[0]}, ${b[2]}`)(LOJA.entrega.bairros[+bv]);
     L.push(`Entrega: ${val('#rua')} · ${bairro}`);
     if (val('#ref')) L.push('Referência: ' + val('#ref'));
   } else L.push('Vou retirar na loja');
@@ -996,7 +999,7 @@ $('#review').onclick = () => {
   if (T.ent) {
     if (!val('#rua')) miss.push('rua e número');
     if ($('#bairro').value === '') miss.push('onde entregar');
-    if ($('#bairro').value === '-1' && !val('#bairroTxt')) miss.push('nome do bairro');
+    if (($('#bairro').value === '-1' || (LOJA.entrega.bairros[+$('#bairro').value] || [])[3]) && !val('#bairroTxt')) miss.push('nome do bairro');
   }
   if (T.ent && $('#bairro').value === '-1') {
     const onde = normNome(val('#bairroTxt'));
