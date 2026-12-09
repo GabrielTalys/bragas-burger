@@ -394,7 +394,7 @@ footer.ft2 .since{display:block;text-align:center;margin-top:30px;padding-top:18
   <div><h3>Horários</h3><ul class="ilist" id="horarios"></ul></div>
   <div><h3>Taxa de entrega</h3><ul class="ilist" id="bairrosInfo"></ul></div>
   <div><h3>Pagamento</h3><p>PIX, dinheiro, débito e crédito.</p></div>
-  <p class="exnote">Fotos de porções, caldos e bebidas: Unsplash, ilustrativas. Prévia do site. Preços das bebidas, horários, bairros e taxas ainda são provisórios, para conferir com a loja.</p>
+  <p class="exnote">Fotos de porções, caldos e bebidas: Unsplash, ilustrativas. Prévia do site. Alguns preços (porções, caldos e bebidas) e o pedido mínimo ainda são provisórios, para conferir com a loja.</p>
 </div></div>
 <footer class="ft2"><div class="wrap ftg">
   <img class="flogo" src="img/logo.webp" alt="Braga's Burger e Petiscaria, desde 2020">
@@ -431,8 +431,8 @@ footer.ft2 .since{display:block;text-align:center;margin-top:30px;padding-top:18
       </div>
       <label class="f" for="nome">Seu nome</label><input type="text" id="nome" maxlength="60" autocomplete="name">
       <div id="endBox">
-        <label class="f" for="bairro">Bairro</label><select id="bairro"></select>
-        <div id="bairroOutro" hidden><label class="f" for="bairroTxt">Qual bairro?</label><input type="text" id="bairroTxt" maxlength="60"></div>
+        <label class="f" for="bairro">Onde entregar</label><select id="bairro"></select>
+        <div id="bairroOutro" hidden><label class="f" for="bairroTxt">Qual bairro ou localidade?</label><input type="text" id="bairroTxt" maxlength="60"></div>
         <label class="f" for="rua">Rua e número</label><input type="text" id="rua" maxlength="120" autocomplete="street-address">
         <label class="f" for="ref">Referência</label><input type="text" id="ref" maxlength="120" placeholder="Opcional">
       </div>
@@ -618,10 +618,13 @@ const LOJA = {
   nome: "Braga's Burger e Petiscaria",
   whatsapp: '5524999987611', // TESTE: número do Nicolas. Na entrega trocar pelo da loja (bio do Instagram: 5524981706825)
   vazio: 'Seu pedido está vazio.<br>Escolha um lanche no cardápio 🍔',
-  // PROVISÓRIO: confirmar horários com a loja
-  horarios: {0: ['18:00','23:30'], 1: null, 2: ['18:00','23:30'], 3: ['18:00','23:30'], 4: ['18:00','23:30'], 5: ['18:00','23:59'], 6: ['18:00','23:59']},
-  // PROVISÓRIO: confirmar bairros, taxas e pedido mínimo com a loja
-  entrega: {tempo: '30–50 min', retirada: '20 min', minimo: 20, bairros: [['Centro', 5], ['Arcádia', 6], ['Vila Margarida', 6], ['Governador Portela', 10], ['Conrado', 12]]},
+  // dia: [abre, fecha, texto opcional no lugar do "fecha às"]. Fechar depois da meia-noite funciona (ex.: '02:00')
+  horarios: {0: ['19:00','01:30'], 1: null, 2: null, 3: ['19:00','00:00'], 4: ['19:00','00:00'], 5: ['19:00','02:00','até tarde'], 6: ['19:00','02:00','até tarde']},
+  // PROVISÓRIO: pedido mínimo e tempos ainda não confirmados com a loja
+  entrega: {tempo: '30–50 min', retirada: '20 min', minimo: 20,
+    bairros: [['Miguel Pereira (até o Clube Velho)', 4], ['Paty do Alferes', 8], ['Arcozelo', 10]],
+    outro: 'Outro lugar em Miguel Pereira',
+    naoEntrega: ['São José das Rolinhas', 'Fragoso']},
   contador: '',  // código do GoatCounter (ex.: 'bragas' de bragas.goatcounter.com). Vazio = desligado
   pagamentos: [['PIX', 0], ['Dinheiro', 0], ['Cartão de débito', 0], ['Cartão de crédito', 0]],
   cupons: {}  // preenchido pelo CUPOM do precos.js
@@ -839,14 +842,15 @@ const UPSELL = () => [
 /* ---- horário de funcionamento ---- */
 const DIAS = ['domingo','segunda','terça','quarta','quinta','sexta','sábado'];
 const toMin = s => { const [h, m] = s.split(':').map(Number); return h * 60 + m; };
+const fechaTxt = h => h[2] ? h[2] : 'fecha às ' + h[1];
 function statusLoja(now = new Date()) {
   const d = now.getDay(), t = now.getHours() * 60 + now.getMinutes(), H = LOJA.horarios;
   const ontem = H[(d + 6) % 7];
-  if (ontem && toMin(ontem[1]) <= toMin(ontem[0]) && t < toMin(ontem[1])) return {aberto: true, txt: 'Aberto agora · fecha às ' + ontem[1]};
+  if (ontem && toMin(ontem[1]) <= toMin(ontem[0]) && t < toMin(ontem[1])) return {aberto: true, txt: 'Aberto agora · ' + fechaTxt(ontem)};
   const hoje = H[d];
   if (hoje) {
     const a = toMin(hoje[0]), b = toMin(hoje[1]);
-    if (t >= a && (b <= a || t < b)) return {aberto: true, txt: 'Aberto agora · fecha às ' + hoje[1]};
+    if (t >= a && (b <= a || t < b)) return {aberto: true, txt: 'Aberto agora · ' + fechaTxt(hoje)};
     if (t < a) return {aberto: false, txt: 'Fechado agora · abre hoje às ' + hoje[0]};
   }
   for (let i = 1; i <= 7; i++) { const n = H[(d + i) % 7]; if (n) return {aberto: false, txt: `Fechado agora · abre ${i === 1 ? 'amanhã' : DIAS[(d + i) % 7]} às ${n[0]}`}; }
@@ -859,8 +863,8 @@ function renderStatus() {
 }
 renderStatus();
 const statusTimer = setInterval(renderStatus, 60000);
-if ($('#horarios')) $('#horarios').innerHTML = [1,2,3,4,5,6,0].map(i => `<li><span>${DIAS[i][0].toUpperCase() + DIAS[i].slice(1)}</span><b>${LOJA.horarios[i] ? LOJA.horarios[i].join(' – ') : 'Fechado'}</b></li>`).join('');
-if ($('#bairrosInfo')) $('#bairrosInfo').innerHTML = LOJA.entrega.bairros.map(b => `<li><span>${esc(b[0])}</span><b>${brl(b[1])}</b></li>`).join('') + `<li><span>Pedido mínimo</span><b>${brl(LOJA.entrega.minimo)}</b></li>`;
+if ($('#horarios')) $('#horarios').innerHTML = [1,2,3,4,5,6,0].map(i => `<li><span>${DIAS[i][0].toUpperCase() + DIAS[i].slice(1)}</span><b>${LOJA.horarios[i] ? LOJA.horarios[i][0] + ' – ' + (LOJA.horarios[i][2] || LOJA.horarios[i][1]) : 'Fechado'}</b></li>`).join('');
+if ($('#bairrosInfo')) $('#bairrosInfo').innerHTML = LOJA.entrega.bairros.map(b => `<li><span>${esc(b[0])}</span><b>${brl(b[1])}</b></li>`).join('') + `<li><span>${esc(LOJA.entrega.outro)}</span><b>a combinar</b></li><li><span>Pedido mínimo</span><b>${brl(LOJA.entrega.minimo)}</b></li>` + (LOJA.entrega.naoEntrega.length ? `<li><span>Não entregamos em ${esc(LOJA.entrega.naoEntrega.join(' e '))}</span></li>` : '');
 
 /* ---- cupom ---- */
 let cupom = null;
@@ -876,7 +880,7 @@ function aplicarCupom() {
 const val = id => $(id).value.trim();
 const tipo = () => document.querySelector('input[name=tipo]:checked').value;
 $('#pag').innerHTML = LOJA.pagamentos.map((p, i) => `<option value="${i}">${esc(p[0])}${p[1] ? ` (+${Math.round(p[1] * 100)}%)` : ''}</option>`).join('');
-$('#bairro').innerHTML = '<option value="">Escolha o bairro</option>' + LOJA.entrega.bairros.map((b, i) => `<option value="${i}">${esc(b[0])} · ${brl(b[1])}</option>`).join('') + '<option value="-1">Outro bairro (taxa a combinar)</option>';
+$('#bairro').innerHTML = '<option value="">Escolha onde entregar</option>' + LOJA.entrega.bairros.map((b, i) => `<option value="${i}">${esc(b[0])} · ${brl(b[1])}</option>`).join('') + `<option value="-1">${esc(LOJA.entrega.outro)} (taxa a combinar)</option>`;
 function totais() {
   const sub = subtotal(), ent = tipo() === 'Entrega';
   const desc = cupom && cupom.pct ? Math.round(sub * cupom.pct) / 100 : 0;
@@ -982,8 +986,13 @@ $('#review').onclick = () => {
   if (!val('#nome')) miss.push('nome');
   if (T.ent) {
     if (!val('#rua')) miss.push('rua e número');
-    if ($('#bairro').value === '') miss.push('bairro');
+    if ($('#bairro').value === '') miss.push('onde entregar');
     if ($('#bairro').value === '-1' && !val('#bairroTxt')) miss.push('nome do bairro');
+  }
+  if (T.ent && $('#bairro').value === '-1') {
+    const onde = normNome(val('#bairroTxt'));
+    const fora = LOJA.entrega.naoEntrega.find(l => onde.includes(normNome(l).replace(/^sao jose das /, '')));
+    if (fora) { $('#err').textContent = `Desculpe, não entregamos em ${fora}. Você pode escolher Retirada no balcão.`; return; }
   }
   if (T.ent && T.sub - T.desc < LOJA.entrega.minimo) { $('#err').textContent = `O pedido mínimo para entrega é ${brl(LOJA.entrega.minimo)}. Faltam ${brl(LOJA.entrega.minimo - T.sub + T.desc)}.`; return; }
   const dinheiro = T.pg[0] === 'Dinheiro', tc = dinheiro ? mostraTroco(T, true) : null;
