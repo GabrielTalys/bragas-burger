@@ -76,11 +76,11 @@ const PRECOS = {
   "Del Valle (sabores)":                 8,
   "Guaravita":                           4,
   "Mate Leão":                           6,
-  "Água sem gás":                        2.50,
-  "Água com gás":                        4,
+  "Água sem gás 510 ml":                 2.50,
+  "Água com gás 510 ml":                 4,
 
   // CERVEJAS
-  "Heineken lata 350 ml":                12,
+  "Heineken latão 473 ml":               12,
   "Original latão 473 ml":               10,
   "Antarctica latão 473 ml":             10,
   "Heineken long neck 330 ml":           12   // esgotado
