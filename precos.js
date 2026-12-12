@@ -70,17 +70,20 @@ const PRECOS = {
   "Coca-Cola lata 350 ml":               8,
   "Guaraná Antarctica lata 350 ml":      8,
   "Fanta":                               8,
-  "H2OH!":                               7,
-  "Limoneto":                            6,
+  "H2OH!":                               8,
+  "Limoneto":                            8,
   "Guaraviton":                          5,
   "Del Valle (sabores)":                 8,
-  "Guaravita":                           3,
+  "Guaravita":                           4,
   "Mate Leão":                           6,
+  "Água sem gás":                        2.50,
+  "Água com gás":                        4,
 
   // CERVEJAS
-  "Heineken long neck 330 ml":           12,
+  "Heineken lata 350 ml":                12,
   "Original latão 473 ml":               10,
-  "Antarctica latão 473 ml":             10
+  "Antarctica latão 473 ml":             10,
+  "Heineken long neck 330 ml":           12   // esgotado
 };
 
 /* =====================================================

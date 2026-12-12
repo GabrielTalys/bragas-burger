@@ -396,7 +396,7 @@ footer.ft2 .since{display:block;text-align:center;margin-top:30px;padding-top:18
   <div><h3>Horários</h3><ul class="ilist" id="horarios"></ul></div>
   <div><h3>Taxa de entrega</h3><ul class="ilist" id="bairrosInfo"></ul></div>
   <div><h3>Pagamento</h3><p>PIX, dinheiro, débito e crédito.</p></div>
-  <p class="exnote">Imagens meramente ilustrativas. Prévia do site. Alguns preços (porções, caldos e bebidas) e o pedido mínimo ainda são provisórios, para conferir com a loja.</p>
+  <p class="exnote">Imagens meramente ilustrativas.</p>
 </div></div>
 <footer class="ft2"><div class="wrap ftg">
   <img class="flogo" src="img/logo.webp" alt="Braga's Burger e Petiscaria, desde 2020">
@@ -618,7 +618,7 @@ document.body.insertAdjacentHTML('afterbegin', BG_DEFS);
 const LOJA = {
   id: 'bragas',
   nome: "Braga's Burger e Petiscaria",
-  whatsapp: '5524999987611', // TESTE: número do Nicolas. Na entrega trocar pelo da loja (bio do Instagram: 5524981706825)
+  whatsapp: '5524981706825', // WhatsApp da loja (recebe os pedidos)
   vazio: 'Seu pedido está vazio.<br>Escolha um lanche no cardápio 🍔',
   // dia: [abre, fecha, texto opcional no lugar do "fecha às"]. Fechar depois da meia-noite funciona (ex.: '02:00')
   horarios: {0: ['19:00','01:30'], 1: null, 2: null, 3: ['19:00','00:00'], 4: ['19:00','00:00'], 5: ['19:00','02:00','até tarde'], 6: ['19:00','02:00','até tarde']},
@@ -702,7 +702,7 @@ const PORCOES = [
 ].map(p => [p[0], p[1], p[2].map(t => { const n = p[0] + (t ? ' ' + t : ''); return [t, preco(n), esgot(n)]; }).filter(t => t[1] !== null), p[3] || '']).filter(p => p[2].length);
 const comPreco = nomes => nomes.map(n => [n, preco(n), esgot(n)]).filter(x => x[1] !== null);
 const CALDOS = comPreco(['Caldo de abóbora', 'Caldo de mocotó', 'Caldo de frango com mandioca', 'Caldo de ervilha']);
-const BEBIDAS = comPreco(['Coca-Cola KS', 'Coca-Cola lata 350 ml', 'Guaraná Antarctica lata 350 ml', 'Fanta', 'H2OH!', 'Limoneto', 'Guaraviton', 'Del Valle (sabores)', 'Guaravita', 'Mate Leão', 'Heineken long neck 330 ml', 'Original latão 473 ml', 'Antarctica latão 473 ml']);
+const BEBIDAS = comPreco(['Coca-Cola KS', 'Coca-Cola lata 350 ml', 'Guaraná Antarctica lata 350 ml', 'Fanta', 'H2OH!', 'Limoneto', 'Guaraviton', 'Del Valle (sabores)', 'Guaravita', 'Mate Leão', 'Água sem gás', 'Água com gás', 'Heineken lata 350 ml', 'Original latão 473 ml', 'Antarctica latão 473 ml', 'Heineken long neck 330 ml']);
 const DESTAQUES = ['Fast Burger', 'Galinhetto', "Braga's Burger", 'Smash Duplo', 'Picanha Tudo', 'Senhor dos Anéis'];
 /* fotos reais tiradas do Instagram da loja */
 const FOTOS = {
